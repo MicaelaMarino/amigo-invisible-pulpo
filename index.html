@@ -1,10 +1,623 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <title>Amigo invisible</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El secreto del pulpo 🐙</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Nunito:wght@400;600;700;800&display=swap');
+
+:root {
+  --violet: #b58aff;
+  --light: #e7d8ff;
+  --deep: #080c2b;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: white;
+  font-family: 'Nunito', sans-serif;
+  background:
+    radial-gradient(ellipse at 50% 45%, #29316d 0%, transparent 48%),
+    radial-gradient(ellipse at 15% 80%, #25205d 0%, transparent 45%),
+    linear-gradient(180deg, #080d2b, #11133c 55%, #080c29);
+  overflow-x: hidden;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(110deg, transparent 30%, #9c8cff0c 45%, transparent 60%),
+    radial-gradient(ellipse at 50% 0%, #7c91ff25, transparent 60%);
+  z-index: 0;
+}
+
+.bubbles {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.bubble {
+  position: absolute;
+  bottom: -50px;
+  width: 9px;
+  height: 9px;
+  border: 1px solid #b9d9ff80;
+  border-radius: 50%;
+  background: #b9d9ff18;
+  animation: rise linear infinite;
+}
+
+@keyframes rise {
+  to { transform: translateY(-115vh) translateX(35px); opacity: 0; }
+}
+
+main {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 1050px);
+  margin: auto;
+  padding: 28px 18px 55px;
+  text-align: center;
+}
+
+h1 {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(25px, 5vw, 42px);
+  letter-spacing: 2px;
+  color: #e8dcff;
+  text-shadow: 0 0 20px #a88bff88;
+  margin: 10px 0 8px;
+}
+
+.subtitle {
+  color: #c5c8f2;
+  font-size: 15px;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+
+#game {
+  display: none;
+}
+
+.octopus-area {
+  position: relative;
+  width: min(100%, 650px);
+  height: 340px;
+  margin: 8px auto 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.octopus {
+  width: min(90%, 440px);
+  height: 330px;
+  overflow: visible;
+  filter: drop-shadow(0 0 20px #a77cff75);
+  animation: float 4s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%,100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-13px) rotate(1deg); }
+}
+
+.tentacle {
+  fill: none;
+  stroke: #9561df;
+  stroke-width: 24;
+  stroke-linecap: round;
+  transform-box: fill-box;
+  transform-origin: center top;
+  animation: wiggle 3s ease-in-out infinite alternate;
+}
+
+.tentacle:nth-of-type(even) {
+  animation-delay: -1.2s;
+}
+
+@keyframes wiggle {
+  from { transform: rotate(-5deg); }
+  to { transform: rotate(5deg); }
+}
+
+.oct-body {
+  fill: #a779ee;
+  stroke: #d6baff;
+  stroke-width: 3;
+}
+
+.oct-shade { fill: #8251c9; opacity: .55; }
+
+.eye-white { fill: white; }
+.eye-pupil { fill: #25204b; }
+.cheek { fill: #f49bbd; opacity: .8; }
+
+.instruction {
+  color: #d9d1ff;
+  font-size: 14px;
+  margin: 0 auto 17px;
+}
+
+.clues {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(5px, 1.4vw, 17px);
+  width: 100%;
+  margin: 0 auto;
+  padding: 12px 3px 22px;
+}
+
+.clue {
+  flex: 0 0 53px;
+  width: 53px;
+  height: 53px;
+  border-radius: 50%;
+  border: 2px solid #c5a4ff;
+  color: white;
+  background: linear-gradient(145deg, #7250bd, #33246f);
+  box-shadow: 0 0 15px #a77cff55, inset 0 0 9px #ffffff22;
+  font-size: 19px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: .25s;
+}
+
+.clue:nth-child(1), .clue:nth-child(8) { transform: translateY(17px); }
+.clue:nth-child(2), .clue:nth-child(7) { transform: translateY(7px); }
+.clue:nth-child(3), .clue:nth-child(6) { transform: translateY(0); }
+
+.clue:hover {
+  transform: translateY(-5px) scale(1.1);
+  background: linear-gradient(145deg, #a477ef, #6241a5);
+  box-shadow: 0 0 24px #c7a3ffbb;
+}
+
+.clue:active { transform: scale(.95); }
+
+.clue:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 4px;
+}
+
+.lock {
+  font-size: 10px;
+  display: block;
+  margin-top: -2px;
+  opacity: .8;
+}
+
+footer {
+  margin-top: 28px;
+  color: #858bbd;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+/* Pantalla de entrada */
+
+#gate {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: #080c2bf2;
+  backdrop-filter: blur(8px);
+}
+
+.gate-card {
+  width: min(100%, 390px);
+  padding: 35px 25px;
+  border: 1px solid #9d7be8;
+  border-radius: 22px;
+  background: linear-gradient(145deg, #252354, #111435);
+  box-shadow: 0 0 40px #9472ff35;
+}
+
+.gate-emoji { font-size: 62px; }
+
+.gate-card h2 {
+  font-family: 'Cinzel', serif;
+  color: #e8d9ff;
+  font-size: 22px;
+}
+
+.gate-card p { color: #c8c9ed; font-size: 14px; }
+
+/* Ventana de pistas */
+
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: #05071bdc;
+  backdrop-filter: blur(7px);
+}
+
+.modal.show { display: flex; }
+
+.modal-card {
+  position: relative;
+  width: min(100%, 460px);
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 28px 22px;
+  border-radius: 22px;
+  border: 1px solid #a987ed;
+  background: linear-gradient(145deg, #29265e, #111432);
+  box-shadow: 0 0 45px #9672ff55;
+}
+
+.modal-card h2 {
+  color: #e6d5ff;
+  font-family: 'Cinzel', serif;
+  font-size: 21px;
+}
+
+.modal-card p {
+  color: #d1d0ed;
+  font-size: 14px;
+}
+
+.close {
+  position: absolute;
+  right: 14px;
+  top: 12px;
+  border: 0;
+  background: transparent;
+  color: white;
+  font-size: 27px;
+  cursor: pointer;
+}
+
+input {
+  width: 100%;
+  padding: 13px 15px;
+  margin: 12px 0;
+  border: 1px solid #a88bdf;
+  border-radius: 12px;
+  background: #101333;
+  color: white;
+  font-family: inherit;
+  font-size: 16px;
+  text-align: center;
+  outline: none;
+}
+
+input:focus { border-color: white; }
+
+.action {
+  width: 100%;
+  padding: 13px;
+  border: 0;
+  border-radius: 12px;
+  color: #21163d;
+  background: linear-gradient(100deg, #d9c3ff, #a77ce9);
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 15px;
+  cursor: pointer;
+  margin-top: 5px;
+}
+
+.action:disabled { opacity: .6; cursor: wait; }
+
+.feedback {
+  min-height: 22px;
+  margin-top: 10px;
+  color: #ffb6ca;
+  font-size: 13px;
+}
+
+.clue-image {
+  display: none;
+  width: 100%;
+  max-height: 55vh;
+  object-fit: contain;
+  border-radius: 13px;
+  margin-top: 15px;
+  border: 1px solid #a88bdf;
+}
+
+#successText {
+  color: #d8c6ff;
+  font-weight: 700;
+}
+
+@media (max-width: 520px) {
+  main { padding-left: 10px; padding-right: 10px; }
+  .octopus-area { height: 285px; }
+  .octopus { height: 285px; }
+  .clues {
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding: 15px 10px 25px;
+    scrollbar-width: thin;
+    scrollbar-color: #8465c5 transparent;
+  }
+  .clue { flex-basis: 46px; width: 46px; height: 46px; font-size: 17px; }
+  .clue:nth-child(1), .clue:nth-child(8) { transform: translateY(12px); }
+  .clue:nth-child(2), .clue:nth-child(7) { transform: translateY(5px); }
+}
+</style>
 </head>
+
 <body>
-  <h1>¡Nuestro juego está en construcción! 🐙</h1>
+
+<div class="bubbles" id="bubbles"></div>
+
+<div id="gate">
+  <div class="gate-card">
+    <div class="gate-emoji">🐙</div>
+    <h2>Un secreto bajo el mar</h2>
+    <p>Para entrar, necesitás conocer la palabra secreta.</p>
+    <input id="gatePassword" type="password" placeholder="Palabra secreta" autocomplete="off">
+    <button class="action" id="gateButton" onclick="enterGame()">Entrar</button>
+    <div class="feedback" id="gateFeedback"></div>
+  </div>
+</div>
+
+<main>
+  <h1>El secreto del pulpo</h1>
+  <div class="subtitle">Una aventura bajo el mar ✨</div>
+
+  <section id="game">
+    <p class="instruction">Descubrí los secretos escondidos en cada tentáculo...</p>
+
+    <div class="octopus-area">
+      <svg class="octopus" viewBox="0 0 440 330" role="img" aria-label="Pulpo violeta">
+        <!-- Tentáculos -->
+        <g>
+          <path class="tentacle" d="M165 205 C125 235 85 220 72 275"/>
+          <path class="tentacle" d="M185 215 C160 255 140 275 155 310"/>
+          <path class="tentacle" d="M205 220 C195 265 205 280 215 315"/>
+          <path class="tentacle" d="M225 220 C240 260 255 280 260 310"/>
+          <path class="tentacle" d="M245 215 C285 250 300 270 300 305"/>
+          <path class="tentacle" d="M265 205 C315 230 350 225 365 275"/>
+          <path class="tentacle" d="M155 190 C110 195 90 175 65 205"/>
+          <path class="tentacle" d="M285 190 C330 195 350 175 375 205"/>
+        </g>
+
+        <!-- Cabeza -->
+        <ellipse class="oct-body" cx="220" cy="137" rx="94" ry="103"/>
+        <ellipse class="oct-shade" cx="220" cy="190" rx="74" ry="40"/>
+
+        <!-- Ojos -->
+        <ellipse class="eye-white" cx="185" cy="132" rx="23" ry="29"/>
+        <ellipse class="eye-white" cx="254" cy="132" rx="23" ry="29"/>
+        <ellipse class="eye-pupil" cx="190" cy="137" rx="10" ry="15"/>
+        <ellipse class="eye-pupil" cx="249" cy="137" rx="10" ry="15"/>
+        <circle fill="white" cx="193" cy="130" r="4"/>
+        <circle fill="white" cx="252" cy="130" r="4"/>
+
+        <!-- Sonrisa -->
+        <path d="M197 174 Q220 193 243 174" fill="none" stroke="#44245f" stroke-width="5" stroke-linecap="round"/>
+        <ellipse class="cheek" cx="155" cy="164" rx="13" ry="7"/>
+        <ellipse class="cheek" cx="285" cy="164" rx="13" ry="7"/>
+
+        <!-- Brillos -->
+        <path d="M168 73 Q178 59 191 57" fill="none" stroke="#e6d4ff" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+        <circle cx="296" cy="91" r="5" fill="#e9d9ff"/>
+      </svg>
+    </div>
+
+    <p class="instruction">Elegí un número para descubrir su pista</p>
+
+    <div class="clues">
+      <button class="clue" onclick="openClue(0)">1<span class="lock">🔒</span></button>
+      <button class="clue" onclick="openClue(1)">2</button>
+      <button class="clue" onclick="openClue(2)">3<span class="lock">🔒</span></button>
+      <button class="clue" onclick="openClue(3)">4</button>
+      <button class="clue" onclick="openClue(4)">5<span class="lock">🔒</span></button>
+      <button class="clue" onclick="openClue(5)">6</button>
+      <button class="clue" onclick="openClue(6)">7<span class="lock">🔒</span></button>
+      <button class="clue" onclick="openClue(7)">8<span class="lock">🔒</span></button>
+    </div>
+  </section>
+
+  <footer>UN MISTERIO · OCHO TENTÁCULOS · UNA SORPRESA</footer>
+</main>
+
+<div class="modal" id="modal">
+  <div class="modal-card">
+    <button class="close" onclick="closeModal()" aria-label="Cerrar">×</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+const imageFiles = {
+  0: "pista1.jpg",
+  2: "pista3.jpg",
+  4: "pista5.jpg",
+  6: "pista7.jpg"
+};
+
+const links = {
+  1: "https://share.google/5iTnCsHzt5AD8qB91",
+  3: "https://youtube.com/playlist?list=RDvJBBwTa_neI&playnext=1&si=WVDdcZNeQQv78hJt",
+  5: "https://share.google/JU6yZX4wuupuxz2Yf"
+};
+
+const titles = {
+  0: "Tentáculo 1",
+  2: "Tentáculo 3",
+  4: "Tentáculo 5",
+  6: "Tentáculo 7",
+  7: "Tentáculo 8"
+};
+
+function createBubbles() {
+  const container = document.getElementById("bubbles");
+  for (let i = 0; i < 28; i++) {
+    const bubble = document.createElement("span");
+    bubble.className = "bubble";
+    bubble.style.left = Math.random() * 100 + "%";
+    bubble.style.animationDuration = (9 + Math.random() * 15) + "s";
+    bubble.style.animationDelay = (-Math.random() * 20) + "s";
+    bubble.style.width = bubble.style.height = (4 + Math.random() * 10) + "px";
+    container.appendChild(bubble);
+  }
+}
+
+createBubbles();
+
+async function validateAnswer(type, tentacle, answer) {
+  const response = await fetch("/.netlify/functions/check-answer", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ type, tentacle, answer })
+  });
+
+  if (!response.ok) throw new Error("No se pudo comprobar la respuesta.");
+  return await response.json();
+}
+
+async function enterGame() {
+  const input = document.getElementById("gatePassword");
+  const button = document.getElementById("gateButton");
+  const feedback = document.getElementById("gateFeedback");
+
+  if (!input.value.trim()) {
+    feedback.textContent = "Ingresá la palabra secreta.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Comprobando...";
+  feedback.textContent = "";
+
+  try {
+    const result = await validateAnswer("gate", null, input.value);
+
+    if (result.success) {
+      document.getElementById("gate").style.display = "none";
+      document.getElementById("game").style.display = "block";
+    } else {
+      feedback.textContent = "Esa no es la palabra correcta. ¡Probá otra vez!";
+      input.value = "";
+      input.focus();
+    }
+  } catch (error) {
+    feedback.textContent = "No pudimos conectarnos. Intentá nuevamente.";
+  } finally {
+    button.disabled = false;
+    button.textContent = "Entrar";
+  }
+}
+
+document.getElementById("gatePassword").addEventListener("keydown", e => {
+  if (e.key === "Enter") enterGame();
+});
+
+function openClue(number) {
+  if (links[number]) {
+    window.open(links[number], "_blank", "noopener,noreferrer");
+    return;
+  }
+
+  const title = titles[number];
+  let content = "";
+
+  if (number === 7) {
+    content = `
+      <h2>¿Quién soy?</h2>
+      <p>Una última pregunta para descubrir este tentáculo...</p>
+      <input id="cluePassword" type="text" placeholder="Tu respuesta" autocomplete="off">
+      <button class="action" onclick="checkClue(7)">Descubrir</button>
+      <div class="feedback" id="clueFeedback"></div>
+      <div id="clueResult"></div>
+    `;
+  } else {
+    content = `
+      <h2>${title}</h2>
+      <p>Este tentáculo guarda un secreto. ¿Tenés la palabra para descubrirlo?</p>
+      <input id="cluePassword" type="password" placeholder="Ingresá la contraseña" autocomplete="off">
+      <button class="action" onclick="checkClue(${number})">Desbloquear</button>
+      <div class="feedback" id="clueFeedback"></div>
+      <div id="clueResult"></div>
+    `;
+  }
+
+  document.getElementById("modalContent").innerHTML = content;
+  document.getElementById("modal").classList.add("show");
+
+  document.getElementById("cluePassword").addEventListener("keydown", e => {
+    if (e.key === "Enter") checkClue(number);
+  });
+}
+
+async function checkClue(number) {
+  const input = document.getElementById("cluePassword");
+  const feedback = document.getElementById("clueFeedback");
+  const resultArea = document.getElementById("clueResult");
+  const button = document.querySelector("#modalContent .action");
+
+  if (!input.value.trim()) {
+    feedback.textContent = "¡No te olvides de escribir la respuesta!";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Comprobando...";
+  feedback.textContent = "";
+
+  try {
+    const result = await validateAnswer("clue", number, input.value);
+
+    if (result.success) {
+      if (number === 7) {
+        resultArea.innerHTML = '<p id="successText">¡Correcto! ¡Descubriste quién sos! 💜</p>';
+      } else {
+        const image = imageFiles[number];
+        resultArea.innerHTML = `
+          <p id="successText">¡Muy bien! ¡Desbloqueaste la pista! ✨</p>
+          <img class="clue-image" src="${image}" alt="Imagen de la pista" style="display:block">
+        `;
+      }
+      input.style.display = "none";
+      button.style.display = "none";
+    } else {
+      feedback.textContent = "Esa respuesta no es correcta. ¡Seguí intentando!";
+      input.value = "";
+      input.focus();
+    }
+  } catch (error) {
+    feedback.textContent = "No pudimos comprobarlo. Intentá de nuevo.";
+  } finally {
+    button.disabled = false;
+    if (number === 7) button.textContent = "Descubrir";
+    else button.textContent = "Desbloquear";
+  }
+}
+
+function closeModal() {
+  document.getElementById("modal").classList.remove("show");
+}
+
+document.getElementById("modal").addEventListener("click", e => {
+  if (e.target.id === "modal") closeModal();
+});
+</script>
 </body>
 </html>
